@@ -1,0 +1,425 @@
+{
+  "name": "Scan Ribbon",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "vector",
+      "responsibility": "验证定宽数值向量",
+      "paths": [
+        "src/vector.js"
+      ]
+    },
+    {
+      "id": "gate",
+      "responsibility": "验证逐维留存门",
+      "paths": [
+        "src/gate.js"
+      ]
+    },
+    {
+      "id": "boundary",
+      "responsibility": "消除重置边界前的影响",
+      "paths": [
+        "src/boundary.js"
+      ]
+    },
+    {
+      "id": "frame",
+      "responsibility": "规范单帧输入",
+      "paths": [
+        "src/frame.js"
+      ]
+    },
+    {
+      "id": "identity",
+      "responsibility": "构造仿射恒等元",
+      "paths": [
+        "src/identity.js"
+      ]
+    },
+    {
+      "id": "apply",
+      "responsibility": "应用单步仿射变换",
+      "paths": [
+        "src/apply.js"
+      ]
+    },
+    {
+      "id": "compose",
+      "responsibility": "有序复合前后变换",
+      "paths": [
+        "src/compose.js"
+      ]
+    },
+    {
+      "id": "summarize",
+      "responsibility": "汇总连续门序列",
+      "paths": [
+        "src/summarize.js"
+      ]
+    },
+    {
+      "id": "partition",
+      "responsibility": "切分有界帧块",
+      "paths": [
+        "src/partition.js"
+      ]
+    },
+    {
+      "id": "carries",
+      "responsibility": "传递块间初态",
+      "paths": [
+        "src/carries.js"
+      ]
+    },
+    {
+      "id": "replay",
+      "responsibility": "逐步展开递推状态",
+      "paths": [
+        "src/replay.js"
+      ]
+    },
+    {
+      "id": "compile",
+      "responsibility": "编译原始门序列",
+      "paths": [
+        "src/compile.js"
+      ]
+    },
+    {
+      "id": "blocked",
+      "responsibility": "以块摘要和局部重放执行",
+      "paths": [
+        "src/blocked.js"
+      ]
+    },
+    {
+      "id": "interval",
+      "responsibility": "校验半开区间",
+      "paths": [
+        "src/interval.js"
+      ]
+    },
+    {
+      "id": "tree",
+      "responsibility": "构建有序摘要树",
+      "paths": [
+        "src/tree.js"
+      ]
+    },
+    {
+      "id": "query",
+      "responsibility": "读取指定区间摘要",
+      "paths": [
+        "src/query.js"
+      ]
+    },
+    {
+      "id": "replace",
+      "responsibility": "重算单帧修订影响路径",
+      "paths": [
+        "src/replace.js"
+      ]
+    },
+    {
+      "id": "timeline",
+      "responsibility": "管理可编辑的摘要树",
+      "paths": [
+        "src/timeline.js"
+      ]
+    },
+    {
+      "id": "ragged",
+      "responsibility": "计算不等长序列偏移",
+      "paths": [
+        "src/ragged.js"
+      ]
+    },
+    {
+      "id": "batch",
+      "responsibility": "执行隔离的打包批次",
+      "paths": [
+        "src/batch.js"
+      ]
+    },
+    {
+      "id": "cursor",
+      "responsibility": "建立续跑偏移和状态",
+      "paths": [
+        "src/cursor.js"
+      ]
+    },
+    {
+      "id": "advance",
+      "responsibility": "延续邻接帧块",
+      "paths": [
+        "src/advance.js"
+      ]
+    },
+    {
+      "id": "influence",
+      "responsibility": "读出初态留存影响",
+      "paths": [
+        "src/influence.js"
+      ]
+    },
+    {
+      "id": "readout",
+      "responsibility": "从隐状态做线性读出",
+      "paths": [
+        "src/readout.js"
+      ]
+    },
+    {
+      "id": "gradient",
+      "responsibility": "沿序列反向积累伴随",
+      "paths": [
+        "src/gradient.js"
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "responsibility": "导出注入与留存灵敏度",
+      "paths": [
+        "src/sensitivity.js"
+      ]
+    },
+    {
+      "id": "drift",
+      "responsibility": "比较分块与标量误差",
+      "paths": [
+        "src/drift.js"
+      ]
+    },
+    {
+      "id": "inverse",
+      "responsibility": "反解上游单步状态",
+      "paths": [
+        "src/inverse.js"
+      ]
+    },
+    {
+      "id": "splice",
+      "responsibility": "复用前缀并重放修订后缀",
+      "paths": [
+        "src/splice.js"
+      ]
+    },
+    {
+      "id": "index",
+      "responsibility": "暴露对外入口",
+      "paths": [
+        "src/index.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "blocks",
+      "name": "分块扫描",
+      "entry": "node examples/workflows.js blocks",
+      "api": "blockedScan",
+      "module_ids": [
+        "blocked",
+        "partition",
+        "summarize",
+        "carries",
+        "replay"
+      ],
+      "steps": [
+        "通过 blockedScan 执行分块扫描",
+        "核对结果：输出逐帧隐状态"
+      ],
+      "success": "输出逐帧隐状态",
+      "failure": "零块长拒绝",
+      "verification": "运行示例核对输出逐帧隐状态；零块长拒绝。"
+    },
+    {
+      "id": "interval",
+      "name": "区间摘要",
+      "entry": "node examples/workflows.js interval",
+      "api": "Timeline.summary",
+      "module_ids": [
+        "timeline",
+        "interval",
+        "tree",
+        "query",
+        "compose"
+      ],
+      "steps": [
+        "通过 Timeline.summary 执行区间摘要",
+        "核对结果：将半开区间映射为独立变换"
+      ],
+      "success": "将半开区间映射为独立变换",
+      "failure": "越界拒绝",
+      "verification": "运行示例核对将半开区间映射为独立变换；越界拒绝。"
+    },
+    {
+      "id": "revise",
+      "name": "单点修订",
+      "entry": "node examples/workflows.js revise",
+      "api": "Timeline.revise",
+      "module_ids": [
+        "timeline",
+        "replace",
+        "frame",
+        "compose"
+      ],
+      "steps": [
+        "通过 Timeline.revise 执行单点修订",
+        "核对结果：修订后查询使用新摘要"
+      ],
+      "success": "修订后查询使用新摘要",
+      "failure": "无效索引拒绝",
+      "verification": "运行示例核对修订后查询使用新摘要；无效索引拒绝。"
+    },
+    {
+      "id": "ragged",
+      "name": "不等长批次",
+      "entry": "node examples/workflows.js ragged",
+      "api": "scanBatch",
+      "module_ids": [
+        "batch",
+        "ragged",
+        "vector",
+        "blocked"
+      ],
+      "steps": [
+        "通过 scanBatch 执行不等长批次",
+        "核对结果：空行保留且相邻行不共享隐状态"
+      ],
+      "success": "空行保留且相邻行不共享隐状态",
+      "failure": "长度总和与流入不符时拒绝",
+      "verification": "运行示例核对空行保留且相邻行不共享隐状态；长度总和与流入不符时拒绝。"
+    },
+    {
+      "id": "cursor",
+      "name": "游标续接",
+      "entry": "node examples/workflows.js cursor",
+      "api": "advance",
+      "module_ids": [
+        "advance",
+        "cursor",
+        "blocked",
+        "partition"
+      ],
+      "steps": [
+        "通过 advance 执行游标续接",
+        "核对结果：连续分块输出可拼回完整结果"
+      ],
+      "success": "连续分块输出可拼回完整结果",
+      "failure": "偏移空洞拒绝",
+      "verification": "运行示例核对连续分块输出可拼回完整结果；偏移空洞拒绝。"
+    },
+    {
+      "id": "influence",
+      "name": "初态影响系数",
+      "entry": "node examples/workflows.js influence",
+      "api": "influence",
+      "module_ids": [
+        "influence",
+        "timeline",
+        "interval",
+        "query"
+      ],
+      "steps": [
+        "通过 influence 执行初态影响系数",
+        "核对结果：返回每个维度的留存系数"
+      ],
+      "success": "返回每个维度的留存系数",
+      "failure": "反向区间无效",
+      "verification": "运行示例核对返回每个维度的留存系数；反向区间无效。"
+    },
+    {
+      "id": "readout",
+      "name": "线性读出",
+      "entry": "node examples/workflows.js readout",
+      "api": "readout",
+      "module_ids": [
+        "readout",
+        "vector",
+        "blocked",
+        "replay"
+      ],
+      "steps": [
+        "通过 readout 执行线性读出",
+        "核对结果：从隐状态输出多列分数"
+      ],
+      "success": "从隐状态输出多列分数",
+      "failure": "观测向量维度不符拒绝",
+      "verification": "运行示例核对从隐状态输出多列分数；观测向量维度不符拒绝。"
+    },
+    {
+      "id": "adjoints",
+      "name": "递推伴随",
+      "entry": "node examples/workflows.js adjoints",
+      "api": "differentiate",
+      "module_ids": [
+        "sensitivity",
+        "gradient",
+        "replay",
+        "apply"
+      ],
+      "steps": [
+        "通过 differentiate 执行递推伴随",
+        "核对结果：梯度跨时间传播并由重置截断"
+      ],
+      "success": "梯度跨时间传播并由重置截断",
+      "failure": "目标数不符拒绝",
+      "verification": "运行示例核对梯度跨时间传播并由重置截断；目标数不符拒绝。"
+    },
+    {
+      "id": "drift",
+      "name": "分块误差对照",
+      "entry": "node examples/workflows.js drift",
+      "api": "drift",
+      "module_ids": [
+        "drift",
+        "blocked",
+        "replay",
+        "apply"
+      ],
+      "steps": [
+        "通过 drift 执行分块误差对照",
+        "核对结果：报告相对标量顺序的最大绝对差异"
+      ],
+      "success": "报告相对标量顺序的最大绝对差异",
+      "failure": "溢出时报错",
+      "verification": "运行示例核对报告相对标量顺序的最大绝对差异；溢出时报错。"
+    },
+    {
+      "id": "replayEdit",
+      "name": "修订后缀与逆像",
+      "entry": "node examples/workflows.js replayEdit",
+      "api": "spliceReplay",
+      "module_ids": [
+        "splice",
+        "interval",
+        "replay",
+        "inverse",
+        "timeline"
+      ],
+      "steps": [
+        "通过 spliceReplay 执行修订后缀与逆像",
+        "核对结果：后缀重放且报告不可恢复维度"
+      ],
+      "success": "后缀重放且报告不可恢复维度",
+      "failure": "输入轨迹不完整拒绝",
+      "verification": "运行示例核对后缀重放且报告不可恢复维度；输入轨迹不完整拒绝。"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "有效留存重置",
+      "仿射变换复合",
+      "块间初值传播",
+      "区间摘要树",
+      "单点持久路径复制",
+      "不定长批次偏移",
+      "续接游标",
+      "反向伴随",
+      "末态反演",
+      "后缀重放"
+    ]
+  }
+}

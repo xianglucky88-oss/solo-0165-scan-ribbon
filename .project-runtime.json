@@ -1,0 +1,52 @@
+{
+  "language": "JavaScript",
+  "platform": "Node.js 20+",
+  "project_shape": "library",
+  "source_extensions": [
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "npm run build",
+  "workflow_checks": [
+    {
+      "workflow_id": "blocks",
+      "command": "node examples/workflows.js blocks"
+    },
+    {
+      "workflow_id": "interval",
+      "command": "node examples/workflows.js interval"
+    },
+    {
+      "workflow_id": "revise",
+      "command": "node examples/workflows.js revise"
+    },
+    {
+      "workflow_id": "ragged",
+      "command": "node examples/workflows.js ragged"
+    },
+    {
+      "workflow_id": "cursor",
+      "command": "node examples/workflows.js cursor"
+    },
+    {
+      "workflow_id": "influence",
+      "command": "node examples/workflows.js influence"
+    },
+    {
+      "workflow_id": "readout",
+      "command": "node examples/workflows.js readout"
+    },
+    {
+      "workflow_id": "adjoints",
+      "command": "node examples/workflows.js adjoints"
+    },
+    {
+      "workflow_id": "drift",
+      "command": "node examples/workflows.js drift"
+    },
+    {
+      "workflow_id": "replayEdit",
+      "command": "node examples/workflows.js replayEdit"
+    }
+  ]
+}
