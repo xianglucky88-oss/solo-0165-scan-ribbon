@@ -41,6 +41,10 @@
       "command": "node examples/workflows.js adjoints"
     },
     {
+      "workflow_id": "sharded",
+      "command": "node examples/workflows.js sharded"
+    },
+    {
       "workflow_id": "drift",
       "command": "node examples/workflows.js drift"
     },

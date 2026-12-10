@@ -42,6 +42,14 @@
 
 `differentiate` 的示例命令是 `node examples/workflows.js adjoints`。梯度跨时间传播并由重置截断。目标数不符拒绝。
 
+### 分片训练梯度
+
+`ShardTrainer` 的示例命令是 `node examples/workflows.js sharded`（别名 `shard`）。训练方事先给出清单 `createShardManifest`：每条序列的长度与初态、片段的半开绝对位置 `[start,end)`（同序列片段必须首尾相接并完整覆盖）、片段是否带损失项，以及每个片段使用的共享门参数（按 `retention`/`injection` 角色和绝对帧位置登记）。
+
+每个节点只收到一次本地片段载荷（逐帧原始门、损失权重和用于本地重放的入口隐状态），由 `computeShardFragment` 在节点内完成前向轨迹与反向伴随，交出可序列化的仿射包 `report`：对片段右边界待定伴随 `z`，每个共享参数在该片段的梯度贡献为 `base + slope ⊙ z`，左边界输出为 `chain.map ⊙ z + chain.bias`。包内不含逐帧输入、损失权重或隐状态轨迹；交接后原始数据即可丢弃。
+
+协调方 `ShardCoordinator`/`ShardTrainer` 按清单拓扑组装：序列尾端以零伴随锚定，右向左穿过连续已交付片段；若某片段的链映射逐维为零（含重置截断或留存为零），其左边界消息是与右边界无关的常数 `chain.bias`，可作为额外锚点继续解析左侧已交付前缀。片段可乱序交付且每个片段只接受一次（重复交付拒绝）。`query()` 返回：已能凭清单和已交付包确定的精确部分和 `parameters[id].gradient`（以及 `partial`、按序列的 `initial` 叶值与 `sequences[id].initialReady`），并用 `status`/`complete`/`pending` 标出仍待定的参数、序列和片段；某参数的全部使用片段一旦都完成边界解析，其 `gradients.parameters[id]` 即为确定终值（重置帧的留存参数在包中记零且不产生梯度）。全部片段交齐后 `finalize()`/`shardedGradient` 返回各序列初态与全部共享门参数的整批梯度，与 `centralShardGradient` 的集中计算在浮点舍入内一致；同一参数在不同帧、不同序列中的使用全部累加。片段缺失时 `finalize()` 拒绝并列出缺失片段。帧损失统一为 `Σ w[t]·h[t]`。`test/sharded.test.js` 以 `node --test` 覆盖早期待定、重置截断、跨序列共享、乱序等价与清单校验。
+
 ### 分块误差对照
 
 `drift` 的示例命令是 `node examples/workflows.js drift`。报告相对标量顺序的最大绝对差异。溢出时报错。
@@ -81,4 +89,9 @@
 - `src/drift.js` 比较分块与标量误差。
 - `src/inverse.js` 反解上游单步状态。
 - `src/splice.js` 复用前缀并重放修订后缀。
+- `src/shard-manifest.js` 校验分片清单：序列、半开位置、覆盖衔接与共享参数用途。
+- `src/shard-fragment.js` 节点内重放并生成仿射伴随片段包（重置留存不计梯度）。
+- `src/shard-coordinator.js` 乱序交付组装、待定查询与交齐终值。
+- `src/shard-central.js` 集中式共享参数梯度参照。
+- `src/shard-trainer.js` 训练方分片入口与一次性整批梯度。
 - `src/index.js` 暴露对外入口。

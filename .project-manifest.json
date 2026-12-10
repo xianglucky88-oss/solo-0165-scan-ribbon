@@ -206,6 +206,41 @@
       ]
     },
     {
+      "id": "shard-manifest",
+      "responsibility": "校验分片清单：序列、半开位置、覆盖衔接与共享门参数用途",
+      "paths": [
+        "src/shard-manifest.js"
+      ]
+    },
+    {
+      "id": "shard-fragment",
+      "responsibility": "节点内重放片段并生成仿射伴随包，重置帧留存参数不计梯度",
+      "paths": [
+        "src/shard-fragment.js"
+      ]
+    },
+    {
+      "id": "shard-coordinator",
+      "responsibility": "乱序交付组装、部分确定值与待定标记查询、交齐终值",
+      "paths": [
+        "src/shard-coordinator.js"
+      ]
+    },
+    {
+      "id": "shard-central",
+      "responsibility": "集中式共享门参数梯度参照",
+      "paths": [
+        "src/shard-central.js"
+      ]
+    },
+    {
+      "id": "shard-trainer",
+      "responsibility": "训练方分片入口与一次性整批梯度",
+      "paths": [
+        "src/shard-trainer.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -369,6 +404,30 @@
       "verification": "运行示例核对梯度跨时间传播并由重置截断；目标数不符拒绝。"
     },
     {
+      "id": "sharded",
+      "name": "分片训练梯度",
+      "entry": "node examples/workflows.js sharded",
+      "api": "ShardTrainer.query / ShardTrainer.finalize",
+      "module_ids": [
+        "shard-trainer",
+        "shard-coordinator",
+        "shard-fragment",
+        "shard-manifest",
+        "shard-central",
+        "gradient",
+        "replay"
+      ],
+      "steps": [
+        "按清单把两条序列切为五个片段并乱序交付",
+        "交齐前查询：核对已确定的后缀片段部分和与 pending 标记",
+        "交齐后 finalize 并与 centralShardGradient 集中计算对照",
+        "核对共享参数跨帧跨序列累加且重置帧留存参数梯度为零"
+      ],
+      "success": "交齐梯度与集中计算一致，早期查询给出确定值与待定项",
+      "failure": "重复交付、帧计数不符、区间不衔接或未交齐定稿时拒绝",
+      "verification": "运行示例核对乱序交付的早期部分值、待定标记与交齐后梯度；npm test 覆盖 60 组随机分片对照。"
+    },
+    {
       "id": "drift",
       "name": "分块误差对照",
       "entry": "node examples/workflows.js drift",
@@ -419,7 +478,11 @@
       "续接游标",
       "反向伴随",
       "末态反演",
-      "后缀重放"
+      "后缀重放",
+      "分片仿射伴随包",
+      "乱序交付后缀解析与待定查询",
+      "共享门参数跨帧跨序列累加",
+      "分片重置留存梯度截断"
     ]
   }
 }
