@@ -76,6 +76,76 @@ const runs = {
     assert(inverse.every(entry => entry.value === null && entry.consistent));
     return { result, inverse };
   },
+  stationReview() {
+    const alpha = {
+      id: 'alpha',
+      frames: [base, base],
+      readout: { weights: [[1, 0]], tolerance: 0.1, observations: [{ frame: 1, targets: [2] }] },
+    };
+    const beta = {
+      id: 'beta',
+      frames: [reset, base, base],
+      readout: { weights: [[1, 1]], tolerance: 0.1, observations: [{ targets: [6.25] }] },
+    };
+    const result = s.reviewStations([alpha, beta], 2);
+    assert.equal(result.feasible, true);
+    assert(Math.abs(result.coordinates[0].lower - 1.6) < 1e-6);
+    assert(Math.abs(result.coordinates[0].upper - 2.4) < 1e-6);
+    assert.deepEqual(result.unboundedBelow, [1]);
+    assert.deepEqual(result.unboundedAbove, [1]);
+    const conflict = { ...alpha, id: 'gamma', readout: { ...alpha.readout, observations: [{ frame: 1, targets: [3] }] } };
+    assert.equal(s.reviewStations([alpha, conflict], 2).feasible, false);
+    assert.throws(() => s.reviewStations([alpha, alpha], 2), RangeError);
+    return result;
+  },
+  stationRevision() {
+    const alpha = {
+      id: 'alpha',
+      frames: [base, base],
+      readout: { weights: [[1, 0]], tolerance: 0.1, observations: [{ frame: 1, targets: [2] }] },
+    };
+    const beta = {
+      id: 'beta',
+      frames: [reset, base, base],
+      readout: { weights: [[1, 1]], tolerance: 0.1, observations: [{ targets: [6.25] }] },
+    };
+    const review = new s.StationReview([alpha, beta], 2);
+    const before = review.review();
+    assert.equal(before.version, 0);
+    // The station re-derives its own digest; its raw frames never leave it.
+    const alphaCorrection = {
+      ...alpha,
+      readout: { ...alpha.readout, observations: [{ frame: 1, targets: [2.05] }] },
+    };
+    review.declare(1, ['alpha', 'beta']);
+    assert.equal(review.submit(1, 'alpha', s.buildDigest(alphaCorrection, 2)).activated, false);
+    assert.equal(review.review().version, 0);
+    assert.deepEqual(review.station('alpha'), { station: 'alpha', stationVersion: 0, ...before });
+    // The rest of the revision arrives; only now does it take effect.
+    review.submit(1, 'beta', s.buildDigest({
+      ...beta,
+      readout: { ...beta.readout, observations: [{ targets: [7] }] },
+    }, 2));
+    assert.equal(review.review().version, 1);
+    // After the reset beta's readout cannot see the initial state; it can only
+    // disagree, and 7 is outside its recorded 6.25 +- 0.1.
+    assert.equal(review.review().feasible, false);
+    // A late report for the merged revision cannot roll it back.
+    assert.equal(review.submit(1, 'alpha', s.buildDigest(alpha, 2)).stale, true);
+    // Restoring beta's readout leaves the correction from the same revision in
+    // force, so the new bounds survive into version 2.
+    review.revise(2, { beta: s.buildDigest(beta, 2) });
+    const after = review.review();
+    assert.equal(after.version, 2);
+    assert.equal(after.feasible, true);
+    assert(Math.abs(after.coordinates[0].lower - 1.8) < 1e-6);
+    assert(Math.abs(after.coordinates[0].upper - 2.6) < 1e-6);
+    // Both views agree, and a central re-review of the digests matches.
+    const { version, ...central } = after;
+    assert.deepEqual(s.reviewStations(review.digests(), 2), central);
+    assert.deepEqual(review.station('alpha', 0), { station: 'alpha', stationVersion: 0, ...before });
+    return { before, after, station: review.station('alpha') };
+  },
 };
 const work = process.argv[2];
 if (work && !Object.hasOwn(runs, work)) throw new RangeError('unknown workflow');

@@ -211,6 +211,27 @@
       "paths": [
         "src/index.js"
       ]
+    },
+    {
+      "id": "station",
+      "responsibility": "编译分站摘要与读出约束",
+      "paths": [
+        "src/station.js"
+      ]
+    },
+    {
+      "id": "lp",
+      "responsibility": "求解线性约束与坐标极值",
+      "paths": [
+        "src/lp.js"
+      ]
+    },
+    {
+      "id": "review",
+      "responsibility": "分站初态联合复核与版本门控",
+      "paths": [
+        "src/review.js"
+      ]
     }
   ],
   "workflows": [
@@ -406,6 +427,42 @@
       "success": "后缀重放且报告不可恢复维度",
       "failure": "输入轨迹不完整拒绝",
       "verification": "运行示例核对后缀重放且报告不可恢复维度；输入轨迹不完整拒绝。"
+    },
+    {
+      "id": "stationReview",
+      "name": "分站初态复核",
+      "entry": "node examples/workflows.js stationReview",
+      "api": "reviewStations",
+      "module_ids": [
+        "review",
+        "station",
+        "lp"
+      ],
+      "steps": [
+        "通过 reviewStations 执行分站初态复核",
+        "核对结果：报告记录是否联合可行，以及可行时每个初始坐标的最紧范围"
+      ],
+      "success": "报告联合可行性；可行时给出各初始坐标最紧范围并列出无有限上界或下界的坐标",
+      "failure": "重复站点或无效读出拒绝",
+      "verification": "运行示例核对联合可行性与坐标范围；重复站点或无效读出拒绝。"
+    },
+    {
+      "id": "stationRevision",
+      "name": "分站修订版本门控",
+      "entry": "node examples/workflows.js stationRevision",
+      "api": "StationReview",
+      "module_ids": [
+        "review",
+        "station",
+        "lp"
+      ],
+      "steps": [
+        "通过 StationReview 声明修订涉及站点并逐站提交摘要",
+        "核对结果：整次修订到齐前继续返回上一完整版本，迟到旧报告不回退版本"
+      ],
+      "success": "修订到齐才生效；分站查询与集中查看的版本、可行性及坐标范围一致",
+      "failure": "未声明站点或不匹配摘要拒绝",
+      "verification": "运行示例核对在途修订返回旧版本、迟到报告标记为过期，且分站与集中复核结果一致。"
     }
   ],
   "complexity": {
@@ -419,7 +476,11 @@
       "续接游标",
       "反向伴随",
       "末态反演",
-      "后缀重放"
+      "后缀重放",
+      "分站读出约束化",
+      "联合可行性判定",
+      "坐标极值线性规划",
+      "整批修订门控"
     ]
   }
 }

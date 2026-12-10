@@ -47,6 +47,14 @@
     {
       "workflow_id": "replayEdit",
       "command": "node examples/workflows.js replayEdit"
+    },
+    {
+      "workflow_id": "stationReview",
+      "command": "node examples/workflows.js stationReview"
+    },
+    {
+      "workflow_id": "stationRevision",
+      "command": "node examples/workflows.js stationRevision"
     }
   ]
 }

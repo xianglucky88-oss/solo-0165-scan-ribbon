@@ -15,3 +15,23 @@ node examples/workflows.js blocks
 ```
 
 `src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+
+## 分站初态复核
+
+各站只保留本地的门控帧和带容差的线性读出，把由此导出的摘要交给复核：
+
+```js
+import { StationReview, buildDigest } from './src/index.js';
+
+const demo = new StationReview([
+  { id: 'alpha', frames: [/* 本地帧 */], readout: { /* 本地读出 */ } },
+  { id: 'beta', frames: [/* 本地帧 */], readout: { /* 本地读出 */ } },
+], 2);
+
+demo.review();               // { version, feasible, coordinates, unboundedBelow, unboundedAbove, witness }
+demo.declare(7, ['alpha']);  // 本次修订涉及 alpha
+demo.submit(7, 'alpha', buildDigest(correctedRecord, 2));
+demo.station('alpha');       // 与 demo.review() 同一版本、同一可行性及坐标范围
+```
+
+修订未到齐时查询继续返回上一完整版本，迟到的旧报告标记为 `stale` 且不会回退版本。`coordinates` 中 `lower`/`upper` 为 `null` 时表示该方向没有有限界，`unboundedBelow`/`unboundedAbove` 列出这些坐标。
