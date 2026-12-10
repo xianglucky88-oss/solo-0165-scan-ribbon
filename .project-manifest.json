@@ -206,6 +206,62 @@
       ]
     },
     {
+      "id": "bounds",
+      "responsibility": "校验各坐标允许区间",
+      "paths": [
+        "src/bounds.js"
+      ]
+    },
+    {
+      "id": "digest",
+      "responsibility": "提取段内帧的固定大小摘要",
+      "paths": [
+        "src/digest.js"
+      ]
+    },
+    {
+      "id": "handover",
+      "responsibility": "分站编译并交出段摘要",
+      "paths": [
+        "src/handover.js"
+      ]
+    },
+    {
+      "id": "precedence",
+      "responsibility": "登记并校验先后关系",
+      "paths": [
+        "src/precedence.js"
+      ]
+    },
+    {
+      "id": "orders",
+      "responsibility": "枚举相容的片段排法",
+      "paths": [
+        "src/orders.js"
+      ]
+    },
+    {
+      "id": "verdict",
+      "responsibility": "汇总越界分类与窗尾界",
+      "paths": [
+        "src/verdict.js"
+      ]
+    },
+    {
+      "id": "review",
+      "responsibility": "维护可补报的跨站顺序复核",
+      "paths": [
+        "src/review.js"
+      ]
+    },
+    {
+      "id": "central",
+      "responsibility": "按帧重放的集中复核",
+      "paths": [
+        "src/central.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +462,29 @@
       "success": "后缀重放且报告不可恢复维度",
       "failure": "输入轨迹不完整拒绝",
       "verification": "运行示例核对后缀重放且报告不可恢复维度；输入轨迹不完整拒绝。"
+    },
+    {
+      "id": "review",
+      "name": "跨站顺序复核",
+      "entry": "node examples/workflows.js review",
+      "api": "OrderReview",
+      "module_ids": [
+        "review",
+        "handover",
+        "digest",
+        "bounds",
+        "precedence",
+        "orders",
+        "verdict",
+        "central"
+      ],
+      "steps": [
+        "通过 OrderReview 执行跨站顺序复核",
+        "核对结果：按已确认关系判定必然、部分或从不越界并给出窗尾上下界"
+      ],
+      "success": "按已确认关系判定必然、部分或从不越界并给出窗尾上下界",
+      "failure": "矛盾补报拒绝",
+      "verification": "运行示例核对按已确认关系判定必然、部分或从不越界并给出窗尾上下界；矛盾补报拒绝。"
     }
   ],
   "complexity": {
@@ -419,7 +498,13 @@
       "续接游标",
       "反向伴随",
       "末态反演",
-      "后缀重放"
+      "后缀重放",
+      "段交接固定摘要",
+      "先后关系补报与环检测",
+      "相容排法枚举",
+      "越界三态判定",
+      "窗尾可达界",
+      "集中逐帧对照"
     ]
   }
 }

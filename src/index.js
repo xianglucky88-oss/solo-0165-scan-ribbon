@@ -12,3 +12,6 @@ export { drift } from './drift.js';
 export { predecessor } from './inverse.js';
 export { spliceReplay } from './splice.js';
 export { applyGate } from './apply.js';
+export { handover } from './handover.js';
+export { OrderReview } from './review.js';
+export { centralReview } from './central.js';

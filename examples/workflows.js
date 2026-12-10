@@ -76,6 +76,56 @@ const runs = {
     assert(inverse.every(entry => entry.value === null && entry.consistent));
     return { result, inverse };
   },
+  review() {
+    const lower = [0, 0];
+    const upper = [12, 12];
+    const segments = [
+      [{ retention: [1, 1], injection: [4, 1] }, { retention: [1, 1], injection: [4, 1] }],
+      [{ retention: [0.5, 0.5], injection: [0, 0] }],
+      [{ retention: [1, 0.5], injection: [4, 2] }],
+    ];
+    // 分站交接：每段摘要固定为 4×宽度 个数值项，不随段内帧数增加，交接后原始帧可释放离线
+    const digests = segments.map(frames => s.handover(frames, 2, lower, upper));
+    assert(digests.every(d => Object.values(d).every(column => column.length === 2)));
+    const review = new s.OrderReview({
+      width: 2,
+      sequences: [
+        { initial: [1, 0], lower, upper, segments: digests },
+        { initial: [2, 0], lower, upper, segments: digests },
+      ],
+    });
+    const first = review.assess();
+    assert.deepEqual(first.sequences.map(row => row.status), ['sometimes', 'sometimes']);
+    assert.deepEqual(first.sequences[0].tail, { lower: [6.5, 1.5], upper: [12.5, 4] });
+    assert.equal(first.sequences[0].orders, 6);
+    assert.equal(first.sequences[0].violating, 4);
+    review.confirm(0, 0, 1);
+    const second = review.assess();
+    assert.equal(second.sequences[0].status, 'sometimes');
+    assert.equal(second.sequences[0].orders, 3);
+    assert.deepEqual(second.sequences[0].tail, { lower: [6.5, 1.5], upper: [8.5, 2.5] });
+    review.confirm(0, 2, 1);
+    review.confirm(1, 2, 1);
+    review.confirm(1, 1, 0);
+    const third = review.assess();
+    assert.deepEqual(third.sequences.map(row => row.status), ['always', 'never']);
+    assert.deepEqual(third.sequences[0].tail, { lower: [6.5, 1.5], upper: [6.5, 2] });
+    assert.deepEqual(third.sequences[1].tail, { lower: [11, 3], upper: [11, 3] });
+    assert.throws(() => review.confirm(0, 1, 0), RangeError);
+    assert.throws(() => review.confirm(0, 0, 3), RangeError);
+    assert.throws(() => s.handover([], 2, lower, upper), RangeError);
+    // 分站摘要结论与集中复核同一批记录一致
+    const central = s.centralReview({
+      width: 2,
+      sequences: [
+        { initial: [1, 0], lower, upper, segments },
+        { initial: [2, 0], lower, upper, segments },
+      ],
+      relations: [[0, 0, 1], [0, 2, 1], [1, 2, 1], [1, 1, 0]],
+    });
+    assert.deepEqual(central, third);
+    return third;
+  },
 };
 const work = process.argv[2];
 if (work && !Object.hasOwn(runs, work)) throw new RangeError('unknown workflow');
