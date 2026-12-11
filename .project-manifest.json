@@ -206,6 +206,97 @@
       ]
     },
     {
+      "id": "switches",
+      "responsibility": "规范化共享随机开关的概率与关联帧",
+      "paths": [
+        "src/switches.js"
+      ]
+    },
+    {
+      "id": "windows",
+      "responsibility": "校验半开干预时段并解析引用",
+      "paths": [
+        "src/windows.js"
+      ]
+    },
+    {
+      "id": "positions",
+      "responsibility": "规范化线性读出层与可核对读出位置",
+      "paths": [
+        "src/positions.js"
+      ]
+    },
+    {
+      "id": "assignments",
+      "responsibility": "枚举开关联合取值并计算独立概率权重",
+      "paths": [
+        "src/assignments.js"
+      ]
+    },
+    {
+      "id": "patterns",
+      "responsibility": "定义自然与强制干预菜单及关帧沿用前态规则",
+      "paths": [
+        "src/patterns.js"
+      ]
+    },
+    {
+      "id": "pattern-scan",
+      "responsibility": "折叠站切片定宽仿射行并提供集中逐帧模拟",
+      "paths": [
+        "src/pattern-scan.js"
+      ]
+    },
+    {
+      "id": "plan",
+      "responsibility": "汇总规范化整批记录与交接前注册表",
+      "paths": [
+        "src/plan.js"
+      ]
+    },
+    {
+      "id": "handover",
+      "responsibility": "生成原始帧留站且体量不随帧数增长的单站交接物",
+      "paths": [
+        "src/handover.js"
+      ]
+    },
+    {
+      "id": "stations",
+      "responsibility": "切分分站区间并批量生成交接物",
+      "paths": [
+        "src/stations.js"
+      ]
+    },
+    {
+      "id": "evidence",
+      "responsibility": "规范化读出区间回报并判定联合正概率可行性",
+      "paths": [
+        "src/evidence.js"
+      ]
+    },
+    {
+      "id": "moments",
+      "responsibility": "计算配对差加权矩与证据后验条件矩",
+      "paths": [
+        "src/moments.js"
+      ]
+    },
+    {
+      "id": "board",
+      "responsibility": "实现复核板及集中/分站两种查询引擎",
+      "paths": [
+        "src/board.js"
+      ]
+    },
+    {
+      "id": "intervention",
+      "responsibility": "提供一次性开关干预查询与证据核查门面",
+      "paths": [
+        "src/intervention.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +497,36 @@
       "success": "后缀重放且报告不可恢复维度",
       "failure": "输入轨迹不完整拒绝",
       "verification": "运行示例核对后缀重放且报告不可恢复维度；输入轨迹不完整拒绝。"
+    },
+    {
+      "id": "switch-stations",
+      "name": "分站开关干预查询",
+      "entry": "node examples/switch-stations.js",
+      "api": "ReviewBoard.impact / buildStationHandovers / assembleStationBoard",
+      "module_ids": [
+        "switches",
+        "windows",
+        "positions",
+        "assignments",
+        "patterns",
+        "pattern-scan",
+        "handover",
+        "stations",
+        "evidence",
+        "moments",
+        "board",
+        "intervention"
+      ],
+      "steps": [
+        "登记开关概率与关联帧、干预时段和读出位置",
+        "按分站切分生成定宽交接物并组装复核板",
+        "查询强制开/关配对差的期望与方差",
+        "陆续回报读出区间并核查联合正概率可行性",
+        "在共同依据下查询证据更新后的干预影响"
+      ],
+      "success": "配对矩与手算一致；矛盾回报判定不可行；任意分站切分与集中核对一致；交接量不随帧数增长",
+      "failure": "概率/区间/关联冲突/切分不覆盖/交接物不一致时拒绝或返回 feasible:false",
+      "verification": "运行 node examples/switch-stations.js 自检；npm test 运行独立预言机随机对照。"
     }
   ],
   "complexity": {
@@ -419,7 +540,14 @@
       "续接游标",
       "反向伴随",
       "末态反演",
-      "后缀重放"
+      "后缀重放",
+      "共享Bernoulli开关一次取值",
+      "关帧恒等沿用前态",
+      "公共随机数配对反事实",
+      "开关配置枚举与证据后验矩",
+      "区间回报联合可行性",
+      "定宽分站仿射交接",
+      "分站与集中等价复合"
     ]
   }
 }

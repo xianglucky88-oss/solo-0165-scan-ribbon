@@ -76,6 +76,53 @@ const runs = {
     assert(inverse.every(entry => entry.value === null && entry.consistent));
     return { result, inverse };
   },
+  switchStations() {
+    const switchSpec = {
+      width: 1,
+      initial: [0],
+      frames: [
+        { retention: [1], injection: [1] },
+        { retention: [0.5], injection: [0] },
+        { retention: [1], injection: [1] },
+      ],
+      readout: { weights: [[1]], offset: 0 },
+      switches: [{ id: 's', p: 0.5, frames: [0, 1, 2] }],
+      windows: [{ id: 'w', start: 1, end: 2 }],
+      positions: [{ id: 'p0', frame: 0 }, { id: 'p2', frame: 2 }],
+    };
+    const central = s.createCentralBoard(switchSpec);
+    const prior = central.impact('s', 'w');
+    const handovers = s.buildStationHandovers(switchSpec, [1, 2]);
+    const board = s.assembleStationBoard(handovers, { initial: [0] });
+    const distributed = board.impact('s', 'w');
+    const updated = board.impact('s', 'w', { reports: [{ position: 'p2', interval: [1.4, 1.6] }] });
+    const conflict = board.impact('s', 'w', {
+      reports: [
+        { position: 'p2', interval: [1.4, 1.6] },
+        { position: 'p0', interval: [-0.1, 0.1] },
+      ],
+    });
+    assert.ok(Math.abs(prior.mean - -0.5) < 1e-12);
+    assert.ok(Math.abs(prior.variance - 0.25) < 1e-12);
+    assert.ok(Math.abs(distributed.mean - prior.mean) < 1e-12);
+    assert.ok(Math.abs(distributed.variance - prior.variance) < 1e-12);
+    assert.equal(updated.mean, -1);
+    assert.equal(updated.variance, 0);
+    assert.equal(conflict.feasible, false);
+    return {
+      prior: { mean: prior.mean, variance: prior.variance },
+      distributed: { mean: distributed.mean, variance: distributed.variance },
+      updatedEvidence: { mean: updated.mean, variance: updated.variance },
+      conflictingReports: { feasible: conflict.feasible },
+      handoverScalars: handovers.map(handover => handover.scalarSize),
+    };
+  },
+  switch() {
+    return runs.switchStations();
+  },
+  switchIntervention() {
+    return runs.switchStations();
+  },
 };
 const work = process.argv[2];
 if (work && !Object.hasOwn(runs, work)) throw new RangeError('unknown workflow');

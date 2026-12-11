@@ -47,6 +47,14 @@
     {
       "workflow_id": "replayEdit",
       "command": "node examples/workflows.js replayEdit"
+    },
+    {
+      "workflow_id": "switch-stations",
+      "command": "node examples/switch-stations.js"
+    },
+    {
+      "workflow_id": "switch-tests",
+      "command": "node --test test/switch-intervention.test.js"
     }
   ]
 }
