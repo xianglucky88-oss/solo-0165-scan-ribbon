@@ -4,6 +4,22 @@ import { buildTree } from './tree.js';
 import { query } from './query.js';
 import { replace } from './replace.js';
 import { frame } from './frame.js';
+
+// Detach the exported summary from the tree so it keeps working (and can be
+// saved and restored, e.g. through JSON or structuredClone) after the original
+// frames are released. The ordered `gates` steps travel with it, letting
+// `applyGate` replay the recurrence from any initial state exactly.
+function detach(result) {
+  return {
+    retention: result.retention.slice(),
+    injection: result.injection.slice(),
+    gates: result.gates.map(step => ({
+      retention: step.retention.slice(),
+      injection: step.injection.slice(),
+    })),
+  };
+}
+
 export class Timeline {
   #root; #size; #width;
   constructor(frames, width) {
@@ -13,8 +29,7 @@ export class Timeline {
   }
   summary(start, end) {
     interval(start, end, this.#size);
-    const result = query(this.#root, start, end, this.#width);
-    return { retention: result.retention.slice(), injection: result.injection.slice() };
+    return detach(query(this.#root, start, end, this.#width));
   }
   revise(index, raw) {
     interval(index, index + 1, this.#size);
