@@ -47,6 +47,10 @@
     {
       "workflow_id": "replayEdit",
       "command": "node examples/workflows.js replayEdit"
+    },
+    {
+      "workflow_id": "crossbn",
+      "command": "node examples/workflows.js crossbn"
     }
   ]
 }

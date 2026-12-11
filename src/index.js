@@ -12,3 +12,4 @@ export { drift } from './drift.js';
 export { predecessor } from './inverse.js';
 export { spliceReplay } from './splice.js';
 export { applyGate } from './apply.js';
+export * from './crossnode.js';

@@ -206,6 +206,55 @@
       ]
     },
     {
+      "id": "crossnode",
+      "responsibility": "暴露跨节点门控批归一化公共入口",
+      "paths": [
+        "src/crossnode.js"
+      ]
+    },
+    {
+      "id": "crossscan",
+      "responsibility": "执行集中跨节点门控批归一化推理与乱序到达驱动",
+      "paths": [
+        "src/crossscan.js"
+      ]
+    },
+    {
+      "id": "coordinator",
+      "responsibility": "按时刻接收帧与缺帧声明，维护 pending/ready/empty 结算状态并提供查询",
+      "paths": [
+        "src/coordinator.js"
+      ]
+    },
+    {
+      "id": "node-agent",
+      "responsibility": "节点侧持有输入帧与逐序列状态，产出门控候选并吸收归一化输出",
+      "paths": [
+        "src/node.js"
+      ]
+    },
+    {
+      "id": "crossframe",
+      "responsibility": "规范带全局时刻的跨节点门控帧与缺帧声明，复用重置边界",
+      "paths": [
+        "src/crossframe.js"
+      ]
+    },
+    {
+      "id": "moment",
+      "responsibility": "规范全局时刻、时刻网格与节点标识",
+      "paths": [
+        "src/moment.js"
+      ]
+    },
+    {
+      "id": "batchnorm",
+      "responsibility": "计算跨节点同刻逐坐标均值、总体方差与 sqrt(var+epsilon) 归一化",
+      "paths": [
+        "src/batchnorm.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +455,30 @@
       "success": "后缀重放且报告不可恢复维度",
       "failure": "输入轨迹不完整拒绝",
       "verification": "运行示例核对后缀重放且报告不可恢复维度；输入轨迹不完整拒绝。"
+    },
+    {
+      "id": "crossbn",
+      "name": "跨节点门控批归一化",
+      "entry": "node examples/workflows.js crossbn",
+      "api": "crossBatchScan / runCrossNode / CrossNodeBatch",
+      "module_ids": [
+        "crossscan",
+        "coordinator",
+        "node-agent",
+        "batchnorm",
+        "crossframe",
+        "moment",
+        "crossnode"
+      ],
+      "steps": [
+        "通过 crossBatchScan 执行集中跨节点门控批归一化",
+        "通过 CrossNodeBatch 与 runCrossNode 以乱序帧和缺帧声明驱动同一批次",
+        "核对结果：同一时刻归一化输出成为各序列下一状态，到达驱动与集中推理一致",
+        "核对查询：区分仍在等报送的 pending、已确定输出的 ready 与确认无输出的 empty，迟报不阻塞已结算时刻"
+      ],
+      "success": "到达驱动与集中推理逐值一致；状态查询正确区分等待、已输出与确认无输出；缺帧保态且重置帧参与统计",
+      "failure": "稳定项非正、宽度不符、未知时刻或节点、重复报送或排程越界拒绝",
+      "verification": "运行 node examples/workflows.js crossbn 核对等价性与协议轨迹；npm test 运行 test/crossnode.test.js。"
     }
   ],
   "complexity": {
@@ -419,7 +492,10 @@
       "续接游标",
       "反向伴随",
       "末态反演",
-      "后缀重放"
+      "后缀重放",
+      "跨节点同刻总体批归一化",
+      "到达驱动的时刻状态机",
+      "缺帧保态与重置帧参与统计"
     ]
   }
 }
